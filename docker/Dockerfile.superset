@@ -1,0 +1,7 @@
+FROM apache/superset:6.1.0
+USER root
+RUN uv pip install --python /app/.venv/bin/python psycopg2-binary==2.9.*
+COPY docker/superset_config.py /app/pythonpath/superset_config.py
+COPY docker/superset_start.sh /app/superset_start.sh
+USER superset
+CMD ["bash", "/app/superset_start.sh"]

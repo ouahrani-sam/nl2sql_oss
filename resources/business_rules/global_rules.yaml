@@ -1,0 +1,8 @@
+# Rules applied to every organization. Add org_<organization_id>_rules.yaml for one organization:
+# lists are added to these, other values replace them.
+max_row_limit: 5000            # rows returned by a query
+max_query_cost: 100000         # PostgreSQL planner units (EXPLAIN); more expensive queries are refused
+statement_timeout_ms: 30000
+excluded_tables: []            # "schema.table"
+excluded_columns: []           # {table: schema.table, column: name}
+notes: []                      # business vocabulary given to the model, one sentence per line

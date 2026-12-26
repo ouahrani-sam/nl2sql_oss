@@ -1,0 +1,36 @@
+# Only for DATABASE_MODE=external. With a file dropped in the page, all this is detected and checked there.
+# Any table that cannot be linked to an organization is NOT exposed.
+
+# Schemas to read
+schemas: [public]
+
+# Column that holds the organization in most tables
+organization_column: organization_id
+
+# Table that lists the organizations, for their names. Without it, the ids found in the tables are used.
+# organizations: {table: public.organizations, id_column: id, name_column: name}
+
+# Or, when the whole database belongs to one organization:
+# single_organization: {id: "1", name: My organization}
+
+# Tables without the organization column follow their foreign keys to a table that has it
+auto_parents: true
+
+# Wildcards allowed: "schema.table" and "schema.table.column". Never sent to the model, never readable.
+excluded_tables: []
+excluded_columns: ["*.*password*", "*.*secret*", "*.*token*"]
+
+# Exceptions
+tables: {}
+#  public.invoices: {organization_column: company_id}                              # another column name
+#  public.comments: {parent: {column: task_id, references: public.tasks.id}}       # through a parent
+#  public.countries: {shared: true}                                                # same data for everyone
+
+# Joins missing from the database (replication often drops foreign keys)
+relations: []
+#  - {from: public.tasks.customer_id, to: public.customers.id}
+
+# JSON discovery: rows sampled per column, and the fields that identify an item inside a list
+json:
+  sample_size: 500
+  item_key_fields: [key, code, name, type]

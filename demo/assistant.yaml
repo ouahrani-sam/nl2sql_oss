@@ -1,0 +1,5 @@
+notes:
+  - "Invoiced amounts count every invoice except void ones: status <> 'vd'."
+questions:
+  en: ["Total amount invoiced per month", "Top 5 customers by invoiced amount", "Number of tickets by priority", "Tasks by status"]
+  fr: ["Montant total facturé par mois", "Top 5 des clients par montant facturé", "Nombre de tickets par priorité", "Tâches par statut"]

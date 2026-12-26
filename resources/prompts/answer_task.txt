@@ -1,0 +1,11 @@
+
+TASK: ANSWER
+LANGUAGE: {language}
+QUESTION: {user_query}
+COLUMNS:
+{columns_text}
+FACTS:
+{facts_text}
+ROWS ({rows_label}):
+{rows_text}
+JSON:

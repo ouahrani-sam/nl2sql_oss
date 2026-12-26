@@ -1,0 +1,35 @@
+# Describes the "Superset DB" to the application. Adapt this file to the real platform database.
+# Any table that cannot be linked to an organization is NOT exposed.
+
+# Schemas to read
+schemas: [platform, crm, billing, tracking, tasks]
+
+# Column that holds the organization in most tables
+organization_column: organization_id
+
+# The platform's list of organizations (used for names and to refuse unknown ids). Remove if there is none.
+organizations: {table: platform.organizations, id_column: id, name_column: name}
+
+# Wildcards allowed: "schema.table"
+excluded_tables: [platform.dashboards]
+
+# Wildcards allowed: "schema.table.column". Never sent to the model, never readable.
+excluded_columns:
+  - "*.password*"
+  - "*.*email"
+
+# Tables that do not have the organization column themselves
+tables:
+  tasks.task_comments:
+    parent: {column: task_id, references: tasks.tasks.id}
+  # crm.invoices: {organization_column: company_id}   # another column name
+  # platform.countries: {shared: true}                # same data for everyone
+
+# Joins missing from the database (replication often drops foreign keys)
+relations: []
+#  - {from: tasks.tasks.customer_id, to: crm.customers.id}
+
+# JSON discovery: rows sampled per column, and the fields that identify an item inside a list
+json:
+  sample_size: 500
+  item_key_fields: [key, code, name, type]

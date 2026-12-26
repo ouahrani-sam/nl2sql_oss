@@ -1,0 +1,50 @@
+# Ready-made dashboard. The SQL goes through the same checks as generated SQL and is limited
+# to each organization automatically: never write an organization filter here.
+key: overview
+title: Business overview
+description: Customers, subscriptions, billing and support
+charts:
+  - {title: Customers, type: big_number, y: customers, width: 3, height: 22,
+     sql: "SELECT count(*) AS customers FROM crm.customers"}
+  - {title: Active subscriptions, type: big_number, y: subscriptions, width: 3, height: 22,
+     sql: "SELECT count(*) AS subscriptions FROM billing.subscriptions WHERE status = 'act'"}
+  - {title: Monthly recurring revenue, type: big_number, y: revenue, width: 3, height: 22,
+     sql: "SELECT coalesce(sum(mrr_cents), 0) / 100.0 AS revenue FROM billing.subscriptions WHERE status = 'act'"}
+  - {title: Open tickets, type: big_number, y: tickets, width: 3, height: 22,
+     sql: "SELECT count(*) AS tickets FROM crm.support_tickets WHERE status IN ('opn', 'pnd')"}
+  - title: Amount invoiced per month
+    type: line
+    x: month
+    y: amount
+    width: 8
+    sql: |
+      SELECT date_trunc('month', issued_date)::date AS month, sum(amount_cents) / 100.0 AS amount
+      FROM billing.invoices WHERE status <> 'vd' GROUP BY 1 ORDER BY 1
+  - title: Subscriptions by plan
+    type: pie
+    x: plan
+    y: subscriptions
+    width: 4
+    sql: |
+      SELECT CASE plan_code WHEN 'bas' THEN 'Basic' WHEN 'pro' THEN 'Professional' WHEN 'ent' THEN 'Enterprise'
+             ELSE 'Trial' END AS plan, count(*) AS subscriptions
+      FROM billing.subscriptions GROUP BY 1
+  - title: Top 10 customers by invoiced amount
+    type: bar
+    x: customer
+    y: amount
+    width: 6
+    sql: |
+      SELECT c.company_name AS customer, sum(i.amount_cents) / 100.0 AS amount
+      FROM billing.invoices i JOIN billing.subscriptions s ON s.id = i.subscription_id
+      JOIN crm.customers c ON c.id = s.customer_id
+      WHERE i.status <> 'vd' GROUP BY 1 ORDER BY 2 DESC LIMIT 10
+  - title: Tickets by priority
+    type: bar
+    x: priority
+    y: tickets
+    width: 6
+    sql: |
+      SELECT CASE priority WHEN 'low' THEN 'Low' WHEN 'med' THEN 'Medium' WHEN 'high' THEN 'High' ELSE 'Urgent' END
+             AS priority, count(*) AS tickets
+      FROM crm.support_tickets GROUP BY 1

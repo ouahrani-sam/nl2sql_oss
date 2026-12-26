@@ -1,0 +1,5 @@
+
+Today is {today}.
+TASK: SQL (use only listed columns; check each JOIN against JOIN KEY and INDIRECT JOIN ROUTES)
+QUESTION: {user_query}
+SQL:

@@ -1,0 +1,39 @@
+# Uses the JSON items of the tasks. A chart whose items do not exist for an organization is left out.
+key: tasks
+title: Tasks
+description: Progress, duration and values recorded in task items
+charts:
+  - {title: Tasks, type: big_number, y: tasks, width: 4, height: 22, sql: "SELECT count(*) AS tasks FROM tasks.tasks"}
+  - {title: Completed tasks, type: big_number, y: tasks, width: 4, height: 22,
+     sql: "SELECT count(*) AS tasks FROM tasks.tasks WHERE status = 'done'"}
+  - title: Average completion time (hours)
+    type: big_number
+    y: hours
+    width: 4
+    height: 22
+    sql: |
+      SELECT round(avg(extract(epoch FROM completed_at - created_at) / 3600)::numeric, 1) AS hours
+      FROM tasks.tasks WHERE completed_at IS NOT NULL
+  - title: Tasks created per month
+    type: area
+    x: month
+    y: tasks
+    width: 8
+    sql: "SELECT date_trunc('month', created_at)::date AS month, count(*) AS tasks FROM tasks.tasks GROUP BY 1 ORDER BY 1"
+  - title: Tasks by status
+    type: pie
+    x: status
+    y: tasks
+    width: 4
+    sql: |
+      SELECT CASE status WHEN 'todo' THEN 'To do' WHEN 'in_progress' THEN 'In progress' ELSE 'Done' END AS status,
+             count(*) AS tasks FROM tasks.tasks GROUP BY 1
+  - title: Average value per task item
+    type: bar
+    x: item
+    y: average
+    width: 12
+    sql: |
+      SELECT item->>'label' AS item, round(avg((item->>'value')::numeric), 2) AS average
+      FROM tasks.tasks t CROSS JOIN LATERAL jsonb_array_elements(t.items) AS item
+      WHERE jsonb_typeof(item->'value') = 'number' GROUP BY 1

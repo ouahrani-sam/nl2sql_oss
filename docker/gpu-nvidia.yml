@@ -1,0 +1,8 @@
+# Added by install.sh (COMPOSE_FILE in .env) when Docker can use an NVIDIA card
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, count: all, capabilities: [gpu]}

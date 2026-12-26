@@ -1,0 +1,5 @@
+# Added by install.sh (COMPOSE_FILE in .env) on Linux with an AMD card
+services:
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.40.25}-rocm
+    devices: [/dev/kfd, /dev/dri]
